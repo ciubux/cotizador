@@ -1,9 +1,20 @@
 ﻿@model Model.ListaPrecios
 @{
     var obj = (Model.ListaPrecios)ViewBag.listaPrecios;
+
+    ViewBag.Title = "Registro/Edición Lista de Precios";
 }
 
+
 <div class="container-fluid" style="background: #fff; padding: 20px; border-radius: 5px;">
+
+
+    <div class="row">
+        <div class="col-xs-12">
+            <h3 style="margin: 0;">@ViewBag.Title</h3>
+        </div>
+    </div>
+    <br />
 
     <div class="row">
         <div class="col-sm-12">
@@ -27,6 +38,9 @@
             <h4 style="margin: 0; padding-top: 5px;"><b>Items</b></h4>
         </div>
         <div class="col-xs-6 text-right">
+            <button id="btnAbrirModalCargarExcel" type="button" class="btn btn-primary bouton-image botonExcel" style="margin-right: 5px;">
+                Cargar Excel
+            </button>
             <button id="btnAgregarItem" type="button" class="btn btn-success">+ Agregar Item</button>
         </div>
     </div>
@@ -79,6 +93,52 @@
             <button id="btnFinalizarRegistro" type="button" class="btn btn-success">
                 @(obj.idListaPrecios == Guid.Empty ? "Finalizar Registro" : "Finalizar Edición")
             </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCargarExcelListaPrecios" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"><b>Cargar Lista de Precios desde Excel</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label class="control-label col-xs-3">Archivo:</label>
+                                <div class="col-xs-9">
+                                    <input id="modalListaPreciosExcelFile" name="file" type="file"
+                                           class="btn btn-primary"
+                                           accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <p>
+                                <b>CONSIDERACIONES</b>
+                                <ul>
+                                    <li>El formato del archivo debe ser el mismo que el de exportación de lista de precios.</li>
+                                    <li>Se leerán las celdas de <b>Nombre (A2)</b> o <b>Comentarios (C2)</b> y reemplazarán los datos ya ingresados; si las celdas están vacías se ignorarán.</li>
+                                    <li>Para los items se leerá solo las columnas de SKU y Precio.</li>
+                                </ul>
+                            </p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnModalCargarExcelAceptar" class="btn btn-primary">Procesar Excel</button>
+            </div>
         </div>
     </div>
 </div>

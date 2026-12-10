@@ -259,6 +259,7 @@ namespace Cotizador.Controllers
                         item.cliente = new Cliente();
                         item.cliente.ruc = rucs.ElementAt(i);
                         item.cantidadOriginal = cantidades.ElementAt(i);
+                        item.tipo = ClienteProductoReservado.TIPO_PERMANENTE;
 
                         registrosMasivos.Add(item);
                     }

@@ -272,6 +272,7 @@ namespace DataLayer
             tvp.Columns.Add(new DataColumn("RUC_CLIENTE", typeof(string)));
             tvp.Columns.Add(new DataColumn("ID_PRODUCTO", typeof(Guid)));
             tvp.Columns.Add(new DataColumn("CANTIDAD_ORIGINAL", typeof(int)));
+            tvp.Columns.Add(new DataColumn("TIPO", typeof(string)));
 
             foreach (ClienteProductoReservado item in lista)
             {

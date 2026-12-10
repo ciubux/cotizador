@@ -168,7 +168,7 @@ var CONS_TIPO_DOC_CLIENTE_CARNET_EXTRANJERIA = 4;
 //var GUID_EMPTY = "00000000-0000-0000-0000-000000000000";
 
 
-
+var EXCEL_COLOR_AZUL = "ff0066cc";
 
 
 function base64ToArrayBuffer(base64) {
@@ -342,7 +342,7 @@ async function ExportarTablaExcelJs(dataExcel, nombreArchivo, nombreHoja, dataVa
         cell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'ff0066cc' }  // Fondo azul
+            fgColor: { argb: EXCEL_COLOR_AZUL }  // Fondo azul
         };
         cell.alignment = { horizontal: 'center' };  // Alineación centrada
     });
@@ -398,7 +398,7 @@ async function ExportarTablaExcelJsFormat(dataExcel, nombreArchivo, nombreHoja, 
         cell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'ff0066cc' }  // Fondo azul
+            fgColor: { argb: EXCEL_COLOR_AZUL }  // Fondo azul
         };
         cell.alignment = { horizontal: 'center' };  // Alineación centrada
     });

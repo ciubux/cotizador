@@ -1,5 +1,6 @@
 ﻿using BusinessLayer;
 using Cotizador.Models;
+using Cotizador.Models.DTOs;
 using Model;
 using Newtonsoft.Json;
 using System;
@@ -331,6 +332,129 @@ namespace Cotizador.Controllers
             this.ListaPreciosSession = obj;
         }
 
-        
+        [HttpPost]
+        public String CargarExcel(string nombre, string comentarios, List<ExcelListaPreciosItemDTO> items)
+        {
+            try
+            {
+                ListaPrecios obj = this.ListaPreciosSession;
+
+                if (obj == null)
+                {
+                    return JsonConvert.SerializeObject(new { success = 0, message = "La sesión expiró." });
+                }
+
+                if (!string.IsNullOrWhiteSpace(nombre))
+                {
+                    obj.nombre = nombre.Trim();
+                }
+
+                if (!string.IsNullOrWhiteSpace(comentarios))
+                {
+                    obj.comentarios = comentarios.Trim();
+                }
+
+                List<string> skusNoEncontrados = new List<string>();
+                int agregados = 0;
+                int actualizados = 0;
+
+                if (items != null && items.Count > 0)
+                {
+                    List<string> skusExistentes = obj.items
+                        .Where(x => x.Estado != 0 && x.producto != null && !string.IsNullOrWhiteSpace(x.producto.sku))
+                        .Select(x => x.producto.sku.Trim())
+                        .ToList();
+
+                    List<string> skusABuscar = items
+                        .Where(x => !string.IsNullOrWhiteSpace(x.sku))
+                        .Select(x => x.sku.Trim())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Where(sku => !skusExistentes.Any(e => e.Equals(sku, StringComparison.OrdinalIgnoreCase)))
+                        .ToList();
+
+                    List<Producto> productosEncontrados = new List<Producto>();
+                    if (skusABuscar.Count > 0)
+                    {
+                        ProductoBL productoBL = new ProductoBL();
+                        productosEncontrados = productoBL.GetProductosBySKU(skusABuscar) ?? new List<Producto>();
+                    }
+
+                    foreach (var fila in items)
+                    {
+                        if (string.IsNullOrWhiteSpace(fila.sku)) continue;
+
+                        string skuLimpio = fila.sku.Trim();
+                        decimal precioVal = fila.precio < 0 ? 0 : Math.Round(fila.precio, 2);
+
+                        var itemExistente = obj.items.FirstOrDefault(x =>
+                            x.producto != null &&
+                            !string.IsNullOrEmpty(x.producto.sku) &&
+                            x.producto.sku.Trim().Equals(skuLimpio, StringComparison.OrdinalIgnoreCase));
+
+                        if (itemExistente != null)
+                        {
+                            itemExistente.precio = precioVal;
+                            actualizados++;
+                        }
+                        else
+                        {
+                            Producto producto = productosEncontrados.FirstOrDefault(p =>
+                                !string.IsNullOrEmpty(p.sku) &&
+                                p.sku.Trim().Equals(skuLimpio, StringComparison.OrdinalIgnoreCase));
+
+                            if (producto != null && producto.idProducto != Guid.Empty)
+                            {
+                                var existentePorId = obj.items.FirstOrDefault(x =>
+                                    x.Estado != 0 &&
+                                    x.producto != null &&
+                                    x.producto.idProducto == producto.idProducto);
+
+                                if (existentePorId != null)
+                                {
+                                    existentePorId.precio = precioVal;
+                                    actualizados++;
+                                }
+                                else
+                                {
+                                    ListaPreciosItem nuevoItem = new ListaPreciosItem();
+                                    nuevoItem.idListaPreciosItem = Guid.NewGuid();
+                                    nuevoItem.producto = producto;
+                                    nuevoItem.precio = precioVal;
+                                    nuevoItem.unidad = producto.unidad ?? "";
+                                    nuevoItem.Estado = 1;
+
+                                    obj.items.Add(nuevoItem);
+                                    agregados++;
+                                }
+                            }
+                            else
+                            {
+                                if (!skusNoEncontrados.Any(s => s.Equals(skuLimpio, StringComparison.OrdinalIgnoreCase)))
+                                {
+                                    skusNoEncontrados.Add(skuLimpio);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                this.ListaPreciosSession = obj;
+
+                return JsonConvert.SerializeObject(new
+                {
+                    success = 1,
+                    nombre = obj.nombre ?? "",
+                    comentarios = obj.comentarios ?? "",
+                    items = obj.items.Where(x => x.Estado != 0).ToList(),
+                    agregados = agregados,
+                    actualizados = actualizados,
+                    skusNoEncontrados = skusNoEncontrados
+                });
+            }
+            catch (Exception ex)
+            {
+                return JsonConvert.SerializeObject(new { success = 0, message = ex.Message });
+            }
+        }
     }
 }
