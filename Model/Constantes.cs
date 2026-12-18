@@ -633,6 +633,8 @@ namespace Model
 
         public const String EXTORNA_FICTICIAS = "P336";
 
+        public const String VISUALIZA_KARDEX_VALORIZADO = "P471";
+
         public const String EDITA_CONFIGURACION_EMPRESA = "P151";
 
         public const String VISUALIZA_CONTROL_STOCK = "P728";
@@ -920,6 +922,9 @@ namespace Model
 
             [Display(Name = "BUSQUEDA PORTAFOLIOS PRODUCTOS")]
             BusquedaPortafolioProductos = 785,
+
+            [Display(Name = "VER KARDEX VALORIZADO")]
+            VerKardexValorizado = 471,
 
 
             [Display(Name = "EDITA CONFIGURACION EMPRESA")]

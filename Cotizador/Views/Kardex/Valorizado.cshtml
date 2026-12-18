@@ -1,0 +1,700 @@
+﻿@{
+    ViewBag.Title = "Kardex Valorizado";
+    Guid idSedeSeleccionada = ViewBag.idSede != null ? (Guid)ViewBag.idSede : Guid.Empty;
+    int anioActual = ViewBag.anio != null ? (int)ViewBag.anio : DateTime.Now.Year;
+    int mesActual = ViewBag.mes != null ? (int)ViewBag.mes : DateTime.Now.Month;
+}
+
+<style>
+    .fila-saldo-inicial {
+        background-color: #eef6fc !important;
+        font-weight: bold;
+    }
+
+    .th-grupo-entrada {
+        background-color: #dff0d8 !important;
+        text-align: center;
+    }
+
+    .th-grupo-salida {
+        background-color: #f2dede !important;
+        text-align: center;
+    }
+
+    .th-grupo-saldo {
+        background-color: #d9edf7 !important;
+        text-align: center;
+    }
+
+    .th-grupo-venta {
+        background-color: #fcf8e3 !important;
+        text-align: center;
+    }
+
+    #modalDetalleKardex .modal-dialog {
+        width: 96%;
+        max-width: 1450px;
+    }
+
+    #tableDetalleKardex th,
+    #tableDetalleKardex td {
+        font-size: 12px;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="page-header">
+    <h3><b>Kardex Valorizado</b></h3>
+</div>
+
+<form id="formKardexValorizado" class="form-horizontal" onsubmit="return false;">
+    <div class="row">
+        <div class="col-sm-6 col-lg-3">
+            <div class="form-group">
+                <label class="control-label col-xs-4" for="idSede">Sede:</label>
+                <div class="col-xs-8">
+                    @Html.Action("GetCiudades", "Ciudad", new { ciudadSelectId = "idSede", selectedValue = idSedeSeleccionada })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="form-group">
+                <label class="control-label col-xs-4" for="tipoUnidad">Unidad:</label>
+                <div class="col-xs-8">
+                    <select id="tipoUnidad" name="tipoUnidad" class="form-control">
+                        <option value="0">Unidad MP (Estándar)</option>
+                        <option value="1">Unidad Alternativa</option>
+                        <option value="2">Unidad Proveedor</option>
+                        <option value="3" selected>Unidad Conteo (Mínima)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="form-group">
+                <label class="control-label col-xs-4" for="anio">Año:</label>
+                <div class="col-xs-8">
+                    <select id="anio" name="anio" class="form-control">
+                        @for (int a = DateTime.Now.Year + 1; a >= 2020; a--)
+                        {
+                            <option value="@a" @(a == anioActual ? "selected" : "")>@a</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="form-group">
+                <label class="control-label col-xs-4" for="mes">Mes:</label>
+                <div class="col-xs-8">
+                    <select id="mes" name="mes" class="form-control">
+                        <option value="0" @(mesActual == 0 ? "selected" : "")>Todo el Año (Anual)</option>
+                        <option value="1" @(mesActual == 1 ? "selected" : "")>Enero</option>
+                        <option value="2" @(mesActual == 2 ? "selected" : "")>Febrero</option>
+                        <option value="3" @(mesActual == 3 ? "selected" : "")>Marzo</option>
+                        <option value="4" @(mesActual == 4 ? "selected" : "")>Abril</option>
+                        <option value="5" @(mesActual == 5 ? "selected" : "")>Mayo</option>
+                        <option value="6" @(mesActual == 6 ? "selected" : "")>Junio</option>
+                        <option value="7" @(mesActual == 7 ? "selected" : "")>Julio</option>
+                        <option value="8" @(mesActual == 8 ? "selected" : "")>Agosto</option>
+                        <option value="9" @(mesActual == 9 ? "selected" : "")>Septiembre</option>
+                        <option value="10" @(mesActual == 10 ? "selected" : "")>Octubre</option>
+                        <option value="11" @(mesActual == 11 ? "selected" : "")>Noviembre</option>
+                        <option value="12" @(mesActual == 12 ? "selected" : "")>Diciembre</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top: 5px;">
+        <div class="col-sm-6 col-lg-3">
+            <div class="form-group">
+                <label class="control-label col-xs-4" for="sku">SKU:</label>
+                <div class="col-xs-8">
+                    <input type="text" class="form-control" id="sku" name="sku" maxlength="50" placeholder="Solo letras y números" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-6">
+            <div class="form-group">
+                <label class="control-label col-xs-3 col-lg-2" for="skuListInput">Lista SKUs:</label>
+                <div class="col-xs-9 col-lg-10">
+                    <input type="text" class="form-control" id="skuListInput" name="skuListInput" placeholder="Ingrese SKUs separados por coma, espacio o punto y coma (ej: HH2SC0, AB123)" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-12 col-lg-3 text-right">
+            <button type="button" id="btnLimpiar" class="btn btn-default bouton-image botonClean">
+                Limpiar
+            </button>
+            <button type="button" id="btnBuscar" class="btn btn-primary bouton-image botonSearch">
+                Buscar
+            </button>
+        </div>
+    </div>
+</form>
+
+<hr />
+
+<div class="row">
+    <div class="col-xs-12">
+        <div class="table-responsive">
+            <table id="tableKardexResumen" class="table table-bordered table-hover table-striped" data-paging="true" data-paging-size="50" data-sorting="true">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Descripción</th>
+                        <th>Unidad</th>
+                        <th data-type="number" class="text-right">Cant. Inicial</th>
+                        <th data-type="number" class="text-right">Total Entradas</th>
+                        <th data-type="number" class="text-right">Total Salidas</th>
+                        <th data-type="number" class="text-right">Cant. Final</th>
+                        <th data-type="number" class="text-right">Costo Prom. (S/)</th>
+                        <th data-type="number" class="text-right">Precio Venta Prom. (S/)</th>
+                        <th data-sortable="false" class="text-center">Opciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetalleKardex" tabindex="-1" role="dialog" aria-labelledby="modalDetalleKardexTitle">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="modalDetalleKardexTitle"><b>Detalle de Kardex Valorizado</b></h4>
+            </div>
+
+            <div class="modal-body">
+                <div class="well well-sm" style="margin-bottom: 12px;">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <strong>SKU:</strong> <span id="lblModalSku"></span>
+                        </div>
+                        <div class="col-sm-5">
+                            <strong>Producto:</strong> <span id="lblModalDescripcion"></span>
+                        </div>
+                        <div class="col-sm-2">
+                            <strong>Sede:</strong> <span id="lblModalSede"></span>
+                        </div>
+                        <div class="col-sm-2">
+                            <strong>Periodo:</strong> <span id="lblModalPeriodo"></span>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 8px;">
+                        <div class="col-sm-4 form-inline">
+                            <label for="modalTipoUnidad" style="margin-right: 6px;">Unidad:</label>
+                            <select id="modalTipoUnidad" class="form-control input-sm"></select>
+                        </div>
+                        <div class="col-sm-8 text-right" style="padding-top: 4px;">
+                            <span style="margin-right: 15px;"><strong>Costo Prom. Final:</strong> S/ <span id="lblModalCostoProm">0.0000</span></span>
+                            <span><strong>Precio Venta Prom.:</strong> S/ <span id="lblModalPrecioVentaProm">0.0000</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Movimientos (Formato 13.1 SUNAT) -->
+                <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
+                    <table id="tableDetalleKardex" class="table table-bordered table-hover table-condensed">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-center" style="vertical-align: middle;">Fecha</th>
+                                <th colspan="3" class="text-center">Comprobante (SUNAT)</th>
+                                <th rowspan="2" class="text-center" style="vertical-align: middle;">Doc. Almacén</th>
+                                <th rowspan="2" class="text-center" style="vertical-align: middle;">Tipo Op. (T12)</th>
+                                <th colspan="3" class="th-grupo-entrada">Entradas</th>
+                                <th colspan="3" class="th-grupo-salida">Salidas</th>
+                                <th colspan="3" class="th-grupo-saldo">Saldo Final</th>
+                                <th colspan="2" class="th-grupo-venta">Venta Ref. (S/)</th>
+                            </tr>
+                            <tr>
+                                <th class="text-center">Tipo</th>
+                                <th class="text-center">Serie</th>
+                                <th class="text-center">Número</th>
+                                <th class="text-right th-grupo-entrada">Cant.</th>
+                                <th class="text-right th-grupo-entrada">C. Unit.</th>
+                                <th class="text-right th-grupo-entrada">C. Total</th>
+                                <th class="text-right th-grupo-salida">Cant.</th>
+                                <th class="text-right th-grupo-salida">C. Unit.</th>
+                                <th class="text-right th-grupo-salida">C. Total</th>
+                                <th class="text-right th-grupo-saldo">Cant.</th>
+                                <th class="text-right th-grupo-saldo">C. Unit.</th>
+                                <th class="text-right th-grupo-saldo">C. Total</th>
+                                <th class="text-right th-grupo-venta">P. Unit.</th>
+                                <th class="text-right th-grupo-venta">P. Prom.</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr style="background-color: #f5f5f5; font-weight: bold;">
+                                <td colspan="6" class="text-right">TOTALES / SALDO FINAL:</td>
+                                <td class="text-right" id="tfEntCant">0.00</td>
+                                <td></td>
+                                <td class="text-right" id="tfEntTotal">0.00</td>
+                                <td class="text-right" id="tfSalCant">0.00</td>
+                                <td></td>
+                                <td class="text-right" id="tfSalTotal">0.00</td>
+                                <td class="text-right" id="tfSaldoCant">0.00</td>
+                                <td class="text-right" id="tfSaldoCostoUnit">0.0000</td>
+                                <td class="text-right" id="tfSaldoCostoTotal">0.00</td>
+                                <td></td>
+                                <td class="text-right" id="tfPrecioVentaProm">0.0000</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+    
+    var DATA_KARDEX_PRODUCTOS = [];
+    var PRODUCTO_MODAL_ACTUAL = null;
+
+    jQuery(function ($) {
+
+        $(document).ready(function () {
+            inicializarFooTableResumen();
+
+            $("#sku").on("input", function () {
+                var limpio = $(this).val().replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+                if ($(this).val() !== limpio) {
+                    $(this).val(limpio);
+                }
+            });
+
+            $("#sku, #skuListInput").on("keypress", function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    buscarKardexValorizado();
+                }
+            });
+        });
+
+        $("#btnBuscar").click(function () {
+            buscarKardexValorizado();
+        });
+
+        $("#btnLimpiar").click(function () {
+            $("#idSede").val("00000000-0000-0000-0000-000000000000").trigger("change");
+            if ($("#idSede").val() === null) {
+                $("#idSede").prop("selectedIndex", 0);
+            }
+            $("#tipoUnidad").val("3");
+            $("#sku").val("");
+            $("#skuListInput").val("");
+            DATA_KARDEX_PRODUCTOS = [];
+            renderizarTablaResumen();
+        });
+
+        $("#tipoUnidad").change(function () {
+            if (DATA_KARDEX_PRODUCTOS.length > 0) {
+                renderizarTablaResumen();
+            }
+        });
+
+        $("#modalTipoUnidad").change(function () {
+            if (PRODUCTO_MODAL_ACTUAL) {
+                renderizarModalDetalle(PRODUCTO_MODAL_ACTUAL, $(this).val());
+            }
+        });
+
+        // $(document).on("click", ".btn-ver-detalle-kardex", function () {
+        //     var idProducto = $(this).attr("data-idproducto");
+        //     var item = DATA_KARDEX_PRODUCTOS.find(function (x) {
+        //         return x.producto.idProducto === idProducto;
+        //     });
+
+        //     if (!item) return;
+
+        //     PRODUCTO_MODAL_ACTUAL = item;
+        //     var unidadActual = $("#tipoUnidad").val();
+        //     $("#modalTipoUnidad").val(unidadActual);
+
+        //     renderizarModalDetalle(item, unidadActual);
+        //     $("#modalDetalleKardex").modal("show");
+        // });
+
+        $(document).on("click", ".btn-ver-detalle-kardex", function () {
+            var idProducto = $(this).attr("data-idproducto");
+            var item = DATA_KARDEX_PRODUCTOS.find(function (x) {
+                return x.producto.idProducto === idProducto;
+            });
+
+            if (!item) return;
+
+            PRODUCTO_MODAL_ACTUAL = item;
+
+            var unidadFiltro = $("#tipoUnidad").val();
+            var unidadSeleccionada = construirSelectorUnidadModal(item.producto, unidadFiltro);
+
+            renderizarModalDetalle(item, unidadSeleccionada);
+            $("#modalDetalleKardex").modal("show");
+        });
+
+        function construirSelectorUnidadModal(prod, tipoUnidadFiltro) {
+            var eqProv = parseInt(prod.equivalenciaUnidadProveedorUnidadConteo, 10) || 0;
+            var eqMP = parseInt(prod.equivalenciaUnidadEstandarUnidadConteo, 10) || 0;
+            var eqAlt = parseInt(prod.equivalenciaUnidadAlternativaUnidadConteo, 10) || 0;
+
+            var htmlOptions = "";
+
+            if (eqProv > eqMP) {
+                htmlOptions += '<option value="2">' + escapeHtml(prod.unidadProveedor || "-") + '</option>';
+            }
+
+            htmlOptions += '<option value="0">' + escapeHtml(prod.unidad || "-") + '</option>';
+
+            if (eqMP > eqAlt) {
+                htmlOptions += '<option value="1">' + escapeHtml(prod.unidad_alternativa || "-") + '</option>';
+            }
+
+            if (eqAlt > 1) {
+                htmlOptions += '<option value="3">' + escapeHtml(prod.unidadConteo || "-") + '</option>';
+            }
+
+            var $select = $("#modalTipoUnidad");
+            $select.html(htmlOptions);
+
+            var unidadSeleccionar = tipoUnidadFiltro;
+            if ($select.find("option[value='" + unidadSeleccionar + "']").length === 0) {
+                if (unidadSeleccionar === "3" && $select.find("option[value='1']").length > 0) {
+                    unidadSeleccionar = "1";
+                } else {
+                    unidadSeleccionar = "0"; 
+                }
+            }
+
+            $select.val(unidadSeleccionar);
+            return unidadSeleccionar;
+        }
+
+        function inicializarFooTableResumen() {
+            $("#tableKardexResumen").footable({
+                "paging": { "enabled": true, "size": 50 },
+                "sorting": { "enabled": true }
+            });
+        }
+
+        function obtenerListaSkusLimpia() {
+            var texto = $("#skuListInput").val() || "";
+            if (!texto.trim()) return [];
+
+            var partes = texto.split(/[\s,;]+/);
+            var resultado = [];
+            var vistos = {};
+
+            for (var i = 0; i < partes.length; i++) {
+                var limpio = partes[i].replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+                if (limpio && !vistos[limpio]) {
+                    vistos[limpio] = true;
+                    resultado.push(limpio);
+                }
+            }
+            return resultado;
+        }
+
+        function buscarKardexValorizado() {
+            var idSede = $("#idSede").val() || "";
+            var anio = parseInt($("#anio").val(), 10);
+            var mes = parseInt($("#mes").val(), 10);
+            var sku = ($("#sku").val() || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+            var skuList = sku ? [] : obtenerListaSkusLimpia();
+
+            $("body").loadingModal({ text: "Consultando Kardex Valorizado..." });
+            $("body").loadingModal("show");
+
+            $.ajax({
+                url: "@Url.Action("SearchValorizado", "Kardex")",
+                type: "POST",
+                dataType: "JSON",
+                traditional: true,
+                data: {
+                    idSede: idSede,
+                    anio: anio,
+                    mes: mes,
+                    sku: sku,
+                    skuList: skuList
+                },
+                success: function (res) {
+                    $("body").loadingModal("hide");
+
+                    if (!res || res.success !== 1) {
+                        $.alert({
+                            title: "VALIDACIÓN",
+                            type: "orange",
+                            content: (res && res.message) ? res.message : "No se pudo obtener la información del Kardex."
+                        });
+                        return;
+                    }
+
+                    agruparMovimientosPorProducto(res.data || []);
+                    renderizarTablaResumen();
+
+                    if (DATA_KARDEX_PRODUCTOS.length === 0) {
+                        $.alert({
+                            title: "SIN RESULTADOS",
+                            type: "blue",
+                            content: "No se encontraron productos para los filtros seleccionados."
+                        });
+                    }
+                },
+                error: function () {
+                    $("body").loadingModal("hide");
+                    $.alert({
+                        title: "ERROR",
+                        type: "red",
+                        content: "Ocurrió un error al consultar el Kardex Valorizado."
+                    });
+                }
+            });
+        }
+
+        function agruparMovimientosPorProducto(movimientos) {
+            DATA_KARDEX_PRODUCTOS = [];
+            var mapa = {};
+
+            for (var i = 0; i < movimientos.length; i++) {
+                var m = movimientos[i];
+                var idProd = m.producto ? m.producto.idProducto : "";
+                if (!idProd) continue;
+
+                if (!mapa[idProd]) {
+                    var grupo = {
+                        producto: m.producto,
+                        movimientos: [],
+                        cantidadInicialConteo: 0,
+                        totalEntradaConteo: 0,
+                        totalSalidaConteo: 0,
+                        cantidadFinalConteo: 0,
+                        costoPromedioFinalConteo: 0,
+                        precioVentaPromedioFinalConteo: 0
+                    };
+                    mapa[idProd] = grupo;
+                    DATA_KARDEX_PRODUCTOS.push(grupo);
+                }
+
+                var g = mapa[idProd];
+                g.movimientos.push(m);
+
+                if (m.esSaldoInicial || m.nroFila === 0) {
+                    g.cantidadInicialConteo = m.saldoCantidad || 0;
+                } else {
+                    g.totalEntradaConteo += (m.entradaCantidad || 0);
+                    g.totalSalidaConteo += (m.salidaCantidad || 0);
+                }
+
+                g.cantidadFinalConteo = m.saldoCantidad || 0;
+                g.costoPromedioFinalConteo = m.saldoCostoUnitario || 0;
+                g.precioVentaPromedioFinalConteo = m.precioVentaPromedio || 0;
+            }
+        }
+
+        function obtenerFactorUnidad(prod, tipoUnidad) {
+            var divisor = 1;
+            var nombre = prod.unidadConteo || "UND";
+
+            if (tipoUnidad === "0") { 
+                nombre = prod.unidad || "-";
+                divisor = prod.equivalenciaUnidadEstandarUnidadConteo || 1;
+            } else if (tipoUnidad === "1") { 
+                nombre = prod.unidad_alternativa || "-";
+                divisor = prod.equivalenciaUnidadAlternativaUnidadConteo || 1;
+            } else if (tipoUnidad === "2") { 
+                nombre = prod.unidadProveedor || "-";
+                divisor = prod.equivalenciaUnidadProveedorUnidadConteo || 1;
+            } else { 
+                nombre = prod.unidadConteo || "-";
+                divisor = 1;
+            }
+
+            if (divisor <= 0) divisor = 1;
+
+            return {
+                divisor: divisor,
+                nombre: nombre
+            };
+        }
+
+        function renderizarTablaResumen() {
+            var tipoUnidad = $("#tipoUnidad").val();
+            var rowsHtml = "";
+
+            for (var i = 0; i < DATA_KARDEX_PRODUCTOS.length; i++) {
+                var item = DATA_KARDEX_PRODUCTOS[i];
+                var prod = item.producto;
+                var u = obtenerFactorUnidad(prod, tipoUnidad);
+
+                var cantInicial = item.cantidadInicialConteo / u.divisor;
+                var totEntradas = item.totalEntradaConteo / u.divisor;
+                var totSalidas = item.totalSalidaConteo / u.divisor;
+                var cantFinal = item.cantidadFinalConteo / u.divisor;
+
+                var costoProm = item.costoPromedioFinalConteo * u.divisor;
+                var precioVentaProm = item.precioVentaPromedioFinalConteo * u.divisor;
+
+                rowsHtml += '<tr>' +
+                    '<td><b>' + escapeHtml(prod.sku) + '</b></td>' +
+                    '<td>' + escapeHtml(prod.descripcion) + '</td>' +
+                    '<td>' + escapeHtml(u.nombre) + '</td>' +
+                    '<td class="text-right">' + formatearNumero(cantInicial, 2) + '</td>' +
+                    '<td class="text-right text-success">' + formatearNumero(totEntradas, 2) + '</td>' +
+                    '<td class="text-right text-danger">' + formatearNumero(totSalidas, 2) + '</td>' +
+                    '<td class="text-right"><b>' + formatearNumero(cantFinal, 2) + '</b></td>' +
+                    '<td class="text-right"><b>' + formatearNumero(costoProm, 4) + '</b></td>' +
+                    '<td class="text-right">' + formatearNumero(precioVentaProm, 4) + '</td>' +
+                    '<td class="text-center">' +
+                        '<button type="button" class="btn btn-xs btn-info btn-ver-detalle-kardex" data-idproducto="' + prod.idProducto + '" title="Ver Detalle de Kardex">' +
+                            '<span class="glyphicon glyphicon-list-alt"></span> Ver Detalle' +
+                        '</button>' +
+                    '</td>' +
+                '</tr>';
+            }
+
+            var $table = $("#tableKardexResumen");
+            $table.find("tbody").html(rowsHtml);
+            inicializarFooTableResumen();
+        }
+
+        function renderizarModalDetalle(item, tipoUnidad) {
+            var prod = item.producto;
+            var u = obtenerFactorUnidad(prod, tipoUnidad);
+
+            var sedeTexto = $("#idSede option:selected").text() || "Global";
+            var periodoTexto = $("#mes option:selected").text() + " " + $("#anio").val();
+
+            $("#lblModalSku").text(prod.sku || "");
+            $("#lblModalDescripcion").text(prod.descripcion || "");
+            $("#lblModalSede").text(sedeTexto);
+            $("#lblModalPeriodo").text(periodoTexto);
+            $("#lblModalUnidadNombre").text(u.nombre);
+            $("#lblModalCostoProm").text(formatearNumero(item.costoPromedioFinalConteo * u.divisor, 4));
+            $("#lblModalPrecioVentaProm").text(formatearNumero(item.precioVentaPromedioFinalConteo * u.divisor, 4));
+
+            var html = "";
+            var sumEntCant = 0;
+            var sumEntTotal = 0;
+            var sumSalCant = 0;
+            var sumSalTotal = 0;
+
+            var saldoFinalCant = 0;
+            var saldoFinalCostoUnit = 0;
+            var saldoFinalCostoTotal = 0;
+            var precioVentaPromFinal = 0;
+
+            for (var i = 0; i < item.movimientos.length; i++) {
+                var m = item.movimientos[i];
+                var esSI = m.esSaldoInicial || m.nroFila === 0;
+
+                var entCant = (m.entradaCantidad || 0) / u.divisor;
+                var entCostoUnit = (m.entradaCostoUnitario || 0) * u.divisor;
+                var entCostoTotal = m.entradaCostoTotal || 0;
+
+                var salCant = (m.salidaCantidad || 0) / u.divisor;
+                var salCostoUnit = (m.salidaCostoUnitario || 0) * u.divisor;
+                var salCostoTotal = m.salidaCostoTotal || 0;
+
+                var sldCant = (m.saldoCantidad || 0) / u.divisor;
+                var sldCostoUnit = (m.saldoCostoUnitario || 0) * u.divisor;
+                var sldCostoTotal = m.saldoCostoTotal || 0;
+
+                var pvUnit = (m.precioVentaUnitario || 0) * u.divisor;
+                var pvProm = (m.precioVentaPromedio || 0) * u.divisor;
+
+                if (!esSI) {
+                    sumEntCant += entCant;
+                    sumEntTotal += entCostoTotal;
+                    sumSalCant += salCant;
+                    sumSalTotal += salCostoTotal;
+                }
+
+                saldoFinalCant = sldCant;
+                saldoFinalCostoUnit = sldCostoUnit;
+                saldoFinalCostoTotal = sldCostoTotal;
+                precioVentaPromFinal = pvProm;
+
+                var docAlmacen = esSI
+                    ? "-"
+                    : (escapeHtml(m.tipoDocumentoAlmacen) + " " + escapeHtml(m.serieDocumentoAlmacen) + "-" + escapeHtml(m.numeroDocumentoAlmacen));
+
+                var tipoOpTexto = escapeHtml(m.tipoOperacionSunat) + " - " + escapeHtml(m.descripcionOperacion);
+
+                html += '<tr class="' + (esSI ? 'fila-saldo-inicial' : '') + '">' +
+                    '<td class="text-center">' + formatearFecha(m.fechaEmision) + '</td>' +
+                    '<td class="text-center">' + escapeHtml(m.tipoComprobanteSunat) + '</td>' +
+                    '<td class="text-center">' + escapeHtml(m.serieComprobante) + '</td>' +
+                    '<td class="text-center">' + escapeHtml(m.numeroComprobante) + '</td>' +
+                    '<td class="text-center">' + docAlmacen + '</td>' +
+                    '<td>' + tipoOpTexto + '</td>' +
+                    '<td class="text-right">' + (entCant > 0 ? formatearNumero(entCant, 2) : '-') + '</td>' +
+                    '<td class="text-right">' + (entCant > 0 ? formatearNumero(entCostoUnit, 4) : '-') + '</td>' +
+                    '<td class="text-right">' + (entCant > 0 ? formatearNumero(entCostoTotal, 2) : '-') + '</td>' +
+                    '<td class="text-right">' + (salCant > 0 ? formatearNumero(salCant, 2) : '-') + '</td>' +
+                    '<td class="text-right">' + (salCant > 0 ? formatearNumero(salCostoUnit, 4) : '-') + '</td>' +
+                    '<td class="text-right">' + (salCant > 0 ? formatearNumero(salCostoTotal, 2) : '-') + '</td>' +
+                    '<td class="text-right"><b>' + formatearNumero(sldCant, 2) + '</b></td>' +
+                    '<td class="text-right"><b>' + formatearNumero(sldCostoUnit, 4) + '</b></td>' +
+                    '<td class="text-right"><b>' + formatearNumero(sldCostoTotal, 2) + '</b></td>' +
+                    '<td class="text-right">' + (pvUnit > 0 ? formatearNumero(pvUnit, 4) : '-') + '</td>' +
+                    '<td class="text-right">' + (pvProm > 0 ? formatearNumero(pvProm, 4) : '-') + '</td>' +
+                '</tr>';
+            }
+
+            $("#tableDetalleKardex tbody").html(html);
+
+            $("#tfEntCant").text(formatearNumero(sumEntCant, 2));
+            $("#tfEntTotal").text(formatearNumero(sumEntTotal, 2));
+            $("#tfSalCant").text(formatearNumero(sumSalCant, 2));
+            $("#tfSalTotal").text(formatearNumero(sumSalTotal, 2));
+            $("#tfSaldoCant").text(formatearNumero(saldoFinalCant, 2));
+            $("#tfSaldoCostoUnit").text(formatearNumero(saldoFinalCostoUnit, 4));
+            $("#tfSaldoCostoTotal").text(formatearNumero(saldoFinalCostoTotal, 2));
+            $("#tfPrecioVentaProm").text(formatearNumero(precioVentaPromFinal, 4));
+        }
+
+        function formatearFecha(fechaStr) {
+            if (!fechaStr) return "-";
+            var d = new Date(fechaStr);
+            if (isNaN(d.getTime())) return fechaStr;
+            var dia = ("0" + d.getDate()).slice(-2);
+            var mes = ("0" + (d.getMonth() + 1)).slice(-2);
+            var anio = d.getFullYear();
+            return dia + "/" + mes + "/" + anio;
+        }
+
+        function formatearNumero(valor, decimales) {
+            var num = parseFloat(valor);
+            if (isNaN(num)) num = 0;
+            return num.toFixed(decimales);
+        }
+
+        function escapeHtml(texto) {
+            if (texto === null || texto === undefined) return "";
+            return String(texto)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+    });
+    </script>
+}

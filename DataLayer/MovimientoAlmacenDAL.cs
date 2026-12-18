@@ -333,7 +333,14 @@ namespace DataLayer
             }
             else
             {
-                InputParameterAdd.Guid(objCommand, "idPedido", null);
+                if (guiaRemision.pedido != null && !guiaRemision.pedido.idPedido.Equals(Guid.Empty))
+                {
+                    InputParameterAdd.Guid(objCommand, "idPedido", guiaRemision.pedido.idPedido);
+                }
+                else
+                {
+                    InputParameterAdd.Guid(objCommand, "idPedido", null);
+                }
             }
 
             InputParameterAdd.Int(objCommand, "atencionParcial", guiaRemision.atencionParcial ? 1 : 0);
@@ -1702,15 +1709,11 @@ namespace DataLayer
                 documentoDetalle.idDocumentoDetalle = Converter.GetGuid(row, "id_movimiento_almacen_detalle");
                 documentoDetalle.cantidad = Converter.GetInt(row, "cantidad");
                 documentoDetalle.unidad = Converter.GetString(row, "unidad");
-                documentoDetalle.esPrecioAlternativo = Converter.GetBool(row, "es_precio_alternativo");
+                //documentoDetalle.esPrecioAlternativo = Converter.GetBool(row, "es_precio_alternativo");
 
-                if (documentoDetalle.esPrecioAlternativo)
-                {
-                    documentoDetalle.ProductoPresentacion = new ProductoPresentacion();
-                    documentoDetalle.ProductoPresentacion.Equivalencia = Converter.GetDecimal(row, "equivalencia");
-                    documentoDetalle.ProductoPresentacion.IdProductoPresentacion = Converter.GetInt(row, "id_producto_presentacion");
-                }
-
+                documentoDetalle.ProductoPresentacion = new ProductoPresentacion();
+                documentoDetalle.ProductoPresentacion.Equivalencia = Converter.GetDecimal(row, "equivalencia");
+                documentoDetalle.ProductoPresentacion.IdProductoPresentacion = Converter.GetInt(row, "id_producto_presentacion");
 
                 documentoDetalle.producto = new Producto();
                 documentoDetalle.producto.idProducto = Converter.GetGuid(row, "id_producto");
@@ -1727,6 +1730,7 @@ namespace DataLayer
                 documentoDetalle.producto.codigoFactorUnidadAlternativa = Converter.GetString(row, "codigo_factor_unidad_alternativa");
                 documentoDetalle.producto.codigoFactorUnidadProveedor = Converter.GetString(row, "codigo_factor_unidad_proveedor");
                 documentoDetalle.producto.codigoFactorUnidadConteo = Converter.GetString(row, "codigo_factor_unidad_conteo");
+
 
                 notaIngreso.documentoDetalle.Add(documentoDetalle);
             }

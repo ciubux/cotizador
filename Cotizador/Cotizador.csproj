@@ -232,6 +232,7 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\KardexController.cs" />
     <Compile Include="Controllers\ListaPreciosController.cs" />
     <Compile Include="Controllers\ClienteProductoReservadoController.cs" />
     <Compile Include="Controllers\DocumentoExternoController.cs" />
@@ -836,6 +837,7 @@
     <Content Include="Views\PortafolioProductos\List.cshtml" />
     <Content Include="Views\PortafolioProductos\Usuarios.cshtml" />
     <Content Include="Views\PortafolioProductos\Roles.cshtml" />
+    <Content Include="Views\Kardex\Valorizado.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\uploads\" />

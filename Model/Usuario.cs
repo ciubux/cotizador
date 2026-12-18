@@ -188,6 +188,9 @@ namespace Model
         public bool anulaGuias { get { return this.permisoList.Where(u => u.codigo.Equals(Constantes.ANULA_GUIAS_REMISION)).FirstOrDefault() != null; } }
         public bool extornaFicticias { get { return this.permisoList.Where(u => u.codigo.Equals(Constantes.EXTORNA_FICTICIAS)).FirstOrDefault() != null; } }
 
+        public bool visualizaKardexValorizado { get { return this.permisoList.Where(u => u.codigo.Equals(Constantes.VISUALIZA_KARDEX_VALORIZADO)).FirstOrDefault() != null; } }
+
+        
 
         /*PERMISOS FACTURA ELECTRONICA*/
         public bool creaDocumentosVenta { get { return this.permisoList.Where(u => u.codigo.Equals(Constantes.CREA_DOCUMENTOS_VENTA)).FirstOrDefault() != null; } }
